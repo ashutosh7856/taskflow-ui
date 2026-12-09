@@ -766,6 +766,11 @@ function ClientPanel({
         <Box sx={{ flex: 1 }}>
           <Typography className="eyebrow">Client</Typography>
           <Typography fontWeight={800}>{statusText}</Typography>
+          {!!card.revisionRound && (
+            <Typography variant="body2" color="text.secondary">
+              Revision round {card.revisionRound}
+            </Typography>
+          )}
           {!portalEnabled && (
             <Typography variant="body2" color="text.secondary">
               Publish this board’s client portal to collect approvals.

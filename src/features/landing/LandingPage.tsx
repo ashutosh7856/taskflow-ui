@@ -370,14 +370,14 @@ export function LandingPage() {
             <SectionIntro
               dark
               title="Everything a client needs to see. Nothing they shouldn’t."
-              copy="Danto does one job well: it keeps clients informed and sign-offs moving. Keep your contracts, invoices and files where they already are."
+              copy="Danto does one job well: it keeps clients informed and sign-offs moving. Keep your contracts and invoices where they already are."
             />
             <Box className="lp-bento">
               <BentoTile
                 className="span-4"
                 icon={<TaskAltRounded />}
-                title="One-click approvals"
-                copy="Request a sign-off on any card. Your client approves or asks for changes from the email or the portal, and every answer is timestamped."
+                title="Approvals with feedback pinned to the design"
+                copy="Clients tap the exact spot that needs to change, then approve or ask for changes. Every answer is timestamped, and each item shows “Revision 2 of 3”, so an extra round gets quoted instead of done for free."
               >
                 <Box className="lp-mini-email">
                   <Typography fontSize={12} color="#77736b">
@@ -412,8 +412,8 @@ export function LandingPage() {
               <BentoTile
                 className="span-2"
                 icon={<InboxRounded />}
-                title="Requests in one place"
-                copy="Clients send new requests from their portal. Each one becomes a card on your board, not a message you have to remember."
+                title="No more chasing for content"
+                copy="Clients upload the logo, copy or photos right on the item that needs them. If they go quiet, Danto sends a polite reminder in your brand."
               />
               <BentoTile
                 className="span-2"

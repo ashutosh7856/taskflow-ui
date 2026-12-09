@@ -77,6 +77,8 @@ export interface Card {
   clientVisible?: boolean;
   approvalStatus?: ApprovalStatus;
   approvalRequestedAt?: string | null;
+  /** Times the client has sent this back for changes. */
+  revisionRound?: number;
   /** Set when work can't continue; who it's waiting on. */
   blockedReason?: string | null;
   blockedOn?: BlockedOn | null;
@@ -144,6 +146,23 @@ export interface ClientFeedback {
   message: string;
   readAt?: string | null;
   createdAt: string;
+  /** Set when the comment is about (or pinned on) one of the card's files. */
+  fileId?: string | null;
+  pinned?: boolean;
+  pinX?: number | null;
+  pinY?: number | null;
+}
+
+/** A client comment pinned to a spot on an image (x, y are 0..1). */
+export interface FilePin {
+  id: string;
+  x: number;
+  y: number;
+  number: number;
+  authorName: string;
+  message: string;
+  kind: string;
+  createdAt: string;
 }
 
 export interface PortalSettings {
@@ -156,9 +175,12 @@ export interface PortalSettings {
   allowRequests: boolean;
   weeklyUpdates?: boolean;
   lastAutoUpdateAt?: string | null;
+  revisionLimit?: number | null;
+  reminders?: boolean;
   plan: "free" | "pro" | "business";
   entitlements: {
     weeklyUpdates?: boolean;
+    clientReminders?: boolean;
     clientPortals: number | null;
     portalBranding: boolean;
     whiteLabel: boolean;
@@ -176,6 +198,8 @@ export interface PublicPortalCard {
     size: number;
     createdAt: string;
     url: string;
+    clientUploader?: string | null;
+    pins?: FilePin[];
   }>;
   id: string;
   title: string;
@@ -186,6 +210,8 @@ export interface PublicPortalCard {
   completedAt?: string | null;
   approvalStatus: ApprovalStatus;
   approvalRequestedAt?: string | null;
+  /** How many times the client has sent this back for changes. */
+  revisionRound?: number;
   /** What the team needs from the client before this can continue. */
   waitingOnClient?: string | null;
   /** Why this late item is late, if the team said. */
@@ -210,6 +236,8 @@ export interface PublicPortal {
     clientName: string | null;
     welcome: string | null;
     allowRequests: boolean;
+    /** Revision rounds included per item; null when not set. */
+    revisionLimit?: number | null;
     updatedAt: string;
     /** Template wording, e.g. completed "Published", approve "Approve post". */
     workflow?: {

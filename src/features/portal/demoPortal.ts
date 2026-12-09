@@ -64,11 +64,44 @@ export function demoPortal(): PublicPortal {
       cards: [
         card("c-home", "Homepage design", {
           description:
-            "New homepage with the warm photo header, opening hours up top and a 'Book a table' button.",
+            "Second version: warmer header photo, opening hours up top and a 'Book a table' button. Tap the design to comment on a spot.",
           dueDate: ahead(1),
           approvalStatus: "pending",
           approvalRequestedAt: ago(0.2),
           checklist: { done: 6, total: 6 },
+          revisionRound: 1,
+          files: [
+            {
+              id: "file-home",
+              cardId: "c-home",
+              name: "Homepage v2",
+              contentType: "image/svg+xml",
+              size: 412_000,
+              createdAt: ago(0.2),
+              url: `${typeof window === "undefined" ? "" : window.location.origin}/demo/harbor-homepage.svg`,
+              pins: [
+                {
+                  id: "pin-hours",
+                  x: 0.36,
+                  y: 0.62,
+                  number: 1,
+                  authorName: "Maya",
+                  message: "Weekend hours are 8–16 now, sorry!",
+                  kind: "comment",
+                  createdAt: ago(1.5),
+                },
+              ],
+            },
+          ],
+          feedback: [
+            {
+              id: "f-home-1",
+              kind: "changes_requested",
+              authorName: "Maya",
+              message: "Can the header photo feel warmer, more morning light?",
+              createdAt: ago(3),
+            },
+          ],
         }),
         card("c-logo", "Logo refresh", {
           description: "Cleaner wordmark and a round badge for cups and social.",
@@ -128,6 +161,7 @@ export function demoPortal(): PublicPortal {
       welcome:
         "Hi Maya! Everything for the new website lives here. Check progress any time, and approve designs when they're ready.",
       allowRequests: true,
+      revisionLimit: 3,
       updatedAt: ago(0.05),
     },
     brand: { name: "Northline Studio", color: "#1f5f4a", logoUrl: null, showBadge: true },
@@ -178,6 +212,9 @@ export function demoRespond(
       moved = {
         ...next,
         approvalStatus: kind,
+        ...(kind === "changes_requested"
+          ? { revisionRound: (c.revisionRound || 0) + 1 }
+          : {}),
         ...(kind === "approved"
           ? { isCompleted: true, completedAt: entry.createdAt }
           : {}),
@@ -219,4 +256,89 @@ export function demoRequest(
       ...data.requests,
     ],
   });
+}
+
+const touchCard = (
+  data: PublicPortal,
+  cardId: string,
+  change: (card: PublicPortalCard) => PublicPortalCard,
+): PublicPortal => ({
+  ...data,
+  lists: data.lists.map((list) => ({
+    ...list,
+    cards: list.cards.map((c) => (c.id === cardId ? change(c) : c)),
+  })),
+});
+
+/** A pinned comment on an image, kept in the browser only. */
+export function demoPin(
+  data: PublicPortal,
+  cardId: string,
+  fileId: string,
+  at: { x: number; y: number },
+  authorName: string,
+  message: string,
+): PublicPortal {
+  const createdAt = new Date().toISOString();
+  return touchCard(data, cardId, (c) => ({
+    ...c,
+    files: c.files?.map((file) =>
+      file.id !== fileId
+        ? file
+        : {
+            ...file,
+            pins: [
+              ...(file.pins || []),
+              {
+                id: `pin-${Date.now()}`,
+                ...at,
+                number: (file.pins?.length || 0) + 1,
+                authorName: authorName || "Maya",
+                message,
+                kind: "comment",
+                createdAt,
+              },
+            ],
+          },
+    ),
+  }));
+}
+
+/** A client upload: shown with a local preview, never sent anywhere. */
+export function demoUpload(
+  data: PublicPortal,
+  cardId: string,
+  file: File,
+  authorName: string,
+): PublicPortal {
+  const createdAt = new Date().toISOString();
+  const id = `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  return touchCard(data, cardId, (c) => ({
+    ...c,
+    waitingOnClient: null,
+    files: [
+      {
+        id,
+        cardId,
+        name: file.name,
+        contentType: file.type || "application/octet-stream",
+        size: file.size,
+        createdAt,
+        url: URL.createObjectURL(file),
+        clientUploader: authorName || "Maya",
+        pins: [],
+      },
+      ...(c.files || []),
+    ],
+    feedback: [
+      ...c.feedback,
+      {
+        id: `f-${id}`,
+        kind: "comment",
+        authorName: authorName || "Maya",
+        message: `Sent a file: ${file.name}`,
+        createdAt,
+      },
+    ],
+  }));
 }

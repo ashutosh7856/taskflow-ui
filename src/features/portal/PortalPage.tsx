@@ -10,7 +10,15 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { errorMessage } from "../../lib/api";
 import type { PortalField, PublicPortal, PublicPortalCard } from "../../types";
 import { FileGrid } from "../cards/CardFiles";
-import { DEMO_TOKEN, demoPortal, demoRequest, demoRespond } from "./demoPortal";
+import { isProofImage, ProofImage } from "../cards/ProofImage";
+import {
+  DEMO_TOKEN,
+  demoPin,
+  demoPortal,
+  demoRequest,
+  demoRespond,
+  demoUpload,
+} from "./demoPortal";
 import "./portal.css";
 
 // The portal is the agency's page, not Danto's: its own typeface, loaded only
@@ -425,6 +433,7 @@ export function PortalPage({ demo = false }: { demo?: boolean }) {
           style={style}
           approveLabel={data.board.workflow?.approve || "Approve"}
           defaultName={data.board.clientName || ""}
+          revisionLimit={data.board.revisionLimit ?? null}
           onClose={() => setOpenCardId(null)}
         />
       )}
@@ -577,6 +586,7 @@ function CardDialog({
   style,
   approveLabel,
   defaultName,
+  revisionLimit,
   onClose,
 }: {
   token: string;
@@ -586,6 +596,7 @@ function CardDialog({
   style: CSSProperties;
   approveLabel: string;
   defaultName: string;
+  revisionLimit: number | null;
   onClose: () => void;
 }) {
   const client = useQueryClient();
@@ -627,6 +638,15 @@ function CardDialog({
   const status = statusText[card.approvalStatus];
   const busy = respond.isPending;
   const askingChanges = canAct && mode === "changes_requested";
+  const round = card.revisionRound || 0;
+  const nextRound = round + 1;
+  const overLimit = Boolean(revisionLimit && nextRound > revisionLimit);
+  const images = (card.files || []).filter((file) =>
+    isProofImage(file.contentType),
+  );
+  const otherFiles = (card.files || []).filter(
+    (file) => !isProofImage(file.contentType),
+  );
 
   return (
     <Dialog
@@ -645,6 +665,16 @@ function CardDialog({
               {status}
             </span>
           )}
+          {!card.isCompleted &&
+          (round > 0 || (revisionLimit && card.approvalStatus === "pending")) ? (
+            <span>
+              {revisionLimit
+                ? round > revisionLimit
+                  ? `Revision ${round} (${revisionLimit} included)`
+                  : `Revision ${round} of ${revisionLimit}`
+                : `Revision ${round}`}
+            </span>
+          ) : null}
         </p>
         <button
           type="button"
@@ -662,7 +692,7 @@ function CardDialog({
           <p className="pp-callout is-need">
             <strong>{brand} needs from you:</strong> {card.waitingOnClient}
             <br />
-            Reply with a comment below, or send it the way you usually do.
+            Send files below, or reply with a comment.
           </p>
         )}
         {card.delayReason && (
@@ -672,11 +702,43 @@ function CardDialog({
         )}
         {!!card.fields?.length && <PortalFields fields={card.fields} />}
         {card.description && <p className="pp-desc">{card.description}</p>}
-        {!!card.files?.length && (
-          <div>
-            <h3 className="pp-sub">Files to review</h3>
-            <FileGrid files={card.files} />
+        {images.map((file) => (
+          <div key={file.id}>
+            <h3 className="pp-sub">
+              {file.clientUploader ? "Your file" : "Review this design"}
+            </h3>
+            <ProofImage
+              file={file}
+              pins={file.pins || []}
+              onPin={!card.isCompleted}
+              renderForm={(draft, done) => (
+                <PinForm
+                  token={token}
+                  cardId={card.id}
+                  fileId={file.id}
+                  draft={draft}
+                  name={name}
+                  setName={setName}
+                  onSent={done}
+                />
+              )}
+            />
           </div>
+        ))}
+        {otherFiles.length > 0 && (
+          <div>
+            <h3 className="pp-sub">Files</h3>
+            <FileGrid files={otherFiles} />
+          </div>
+        )}
+        {!card.isCompleted && (
+          <ClientUpload
+            token={token}
+            cardId={card.id}
+            name={name}
+            setName={setName}
+            prominent={Boolean(card.waitingOnClient)}
+          />
         )}
         {card.checklist.total > 0 && (
           <div>
@@ -759,6 +821,25 @@ function CardDialog({
                 slotProps={{ htmlInput: { maxLength: 4000 } }}
               />
             </div>
+            {askingChanges && revisionLimit ? (
+              <p className={`pp-callout ${overLimit ? "is-late" : "is-round"}`}>
+                {overLimit ? (
+                  <>
+                    <strong>
+                      This would be revision {nextRound}. Your project includes{" "}
+                      {revisionLimit}.
+                    </strong>{" "}
+                    {brand} may quote the extra round before starting it.
+                    Listing every change in one go keeps it to one round.
+                  </>
+                ) : (
+                  <>
+                    This will be revision {nextRound} of {revisionLimit}. List
+                    every change you want in one go.
+                  </>
+                )}
+              </p>
+            ) : null}
             <div className="pp-actions">
               {canAct && !askingChanges && (
                 <button
@@ -813,6 +894,187 @@ function CardDialog({
         )}
       </div>
     </Dialog>
+  );
+}
+
+/** The comment for a new pin on an image. */
+function PinForm({
+  token,
+  cardId,
+  fileId,
+  draft,
+  name,
+  setName,
+  onSent,
+}: {
+  token: string;
+  cardId: string;
+  fileId: string;
+  draft: { x: number; y: number };
+  name: string;
+  setName: (name: string) => void;
+  onSent: () => void;
+}) {
+  const client = useQueryClient();
+  const [message, setMessage] = useState("");
+  const send = useMutation({
+    mutationFn: async () => {
+      if (token === DEMO_TOKEN) {
+        client.setQueryData<PublicPortal>(["portal", token], (data) =>
+          data && demoPin(data, cardId, fileId, draft, name.trim(), message.trim()),
+        );
+        return;
+      }
+      await publicApi.post(`/portal/${token}/cards/${cardId}/respond`, {
+        kind: "comment",
+        authorName: name.trim(),
+        message: message.trim(),
+        pin: { fileId, x: draft.x, y: draft.y },
+      });
+    },
+    onSuccess: () => {
+      if (token !== DEMO_TOKEN) {
+        rememberName(name.trim());
+        client.invalidateQueries({ queryKey: ["portal", token] });
+      }
+      onSent();
+    },
+  });
+  return (
+    <>
+      <NameField name={name} onChange={setName} />
+      <TextField
+        label="What should change here?"
+        multiline
+        minRows={2}
+        autoFocus={Boolean(name.trim())}
+        value={message}
+        onChange={(event) => setMessage(event.target.value)}
+        slotProps={{ htmlInput: { maxLength: 4000 } }}
+      />
+      {send.isError && (
+        <Alert severity="error">{errorMessage(send.error)}</Alert>
+      )}
+      <div className="pp-actions">
+        <button
+          type="button"
+          className="pp-btn pp-btn-primary"
+          disabled={!name.trim() || !message.trim() || send.isPending}
+          onClick={() => send.mutate()}
+        >
+          Pin comment
+        </button>
+      </div>
+    </>
+  );
+}
+
+const CLIENT_ACCEPT =
+  "image/*,application/pdf,video/mp4,video/webm,video/quicktime,audio/*,.zip,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.ttf,.otf,.woff,.woff2";
+
+/** The client sends files (logo, copy, photos) straight onto the item. */
+function ClientUpload({
+  token,
+  cardId,
+  name,
+  setName,
+  prominent,
+}: {
+  token: string;
+  cardId: string;
+  name: string;
+  setName: (name: string) => void;
+  prominent: boolean;
+}) {
+  const client = useQueryClient();
+  const [progress, setProgress] = useState<number | null>(null);
+  const [sent, setSent] = useState<string[]>([]);
+  // Only items waiting on the client open with the upload box showing.
+  const [open, setOpen] = useState(prominent);
+  const upload = useMutation({
+    mutationFn: async (files: File[]) => {
+      const names: string[] = [];
+      for (const [index, file] of files.entries()) {
+        if (token === DEMO_TOKEN) {
+          client.setQueryData<PublicPortal>(["portal", token], (data) =>
+            data && demoUpload(data, cardId, file, name.trim()),
+          );
+        } else {
+          await publicApi.post(`/portal/${token}/cards/${cardId}/files`, file, {
+            headers: {
+              "Content-Type": file.type || "application/octet-stream",
+              "X-File-Name": encodeURIComponent(file.name),
+              "X-Author-Name": encodeURIComponent(name.trim()),
+            },
+            onUploadProgress: (event) => {
+              const share = event.total ? event.loaded / event.total : 0;
+              setProgress(((index + share) / files.length) * 100);
+            },
+          });
+        }
+        names.push(file.name);
+        setSent((done) => [...done, file.name]);
+      }
+      return names;
+    },
+    onSuccess: () => {
+      if (token !== DEMO_TOKEN) rememberName(name.trim());
+    },
+    onSettled: () => {
+      setProgress(null);
+      if (token !== DEMO_TOKEN)
+        client.invalidateQueries({ queryKey: ["portal", token] });
+    },
+  });
+  if (!open)
+    return (
+      <button
+        type="button"
+        className="pp-btn pp-btn-text pp-upload-open"
+        onClick={() => setOpen(true)}
+      >
+        Send a file
+      </button>
+    );
+  return (
+    <div className={`pp-upload ${prominent ? "is-prominent" : ""}`}>
+      <h3 className="pp-sub">Send files</h3>
+      <p className="pp-upload-hint">
+        Logos, copy, photos or documents. They go straight to the team.
+      </p>
+      {!name.trim() && <NameField name={name} onChange={setName} />}
+      <label
+        className={`pp-btn ${prominent ? "pp-btn-primary" : "pp-btn-quiet"} ${!name.trim() || upload.isPending ? "is-disabled" : ""}`}
+      >
+        {upload.isPending ? "Sending…" : "Choose files"}
+        <input
+          type="file"
+          multiple
+          hidden
+          accept={CLIENT_ACCEPT}
+          disabled={!name.trim() || upload.isPending}
+          onChange={(event) => {
+            const files = Array.from(event.target.files || []);
+            event.target.value = "";
+            if (files.length) upload.mutate(files);
+          }}
+        />
+      </label>
+      {progress !== null && (
+        <span className="pp-bar" aria-label="Upload progress">
+          <span className="pp-bar-fill" style={{ width: `${progress}%` }} />
+        </span>
+      )}
+      {upload.isError && (
+        <Alert severity="error">{errorMessage(upload.error)}</Alert>
+      )}
+      {sent.length > 0 && !upload.isPending && !upload.isError && (
+        <Alert severity="success">
+          Sent {sent.length === 1 ? `“${sent[0]}”` : `${sent.length} files`}.
+          The team has been notified.
+        </Alert>
+      )}
+    </div>
   );
 }
 

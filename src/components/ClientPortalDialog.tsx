@@ -17,6 +17,7 @@ import {
   FormControlLabel,
   IconButton,
   Stack,
+  MenuItem,
   Switch,
   Tab,
   Tabs,
@@ -179,6 +180,11 @@ function ShareTab({
     Boolean(settings.weeklyUpdates),
   );
   const canAutoUpdate = Boolean(settings.entitlements.weeklyUpdates);
+  const [revisionLimit, setRevisionLimit] = useState<number | null>(
+    settings.revisionLimit ?? null,
+  );
+  const [reminders, setReminders] = useState(settings.reminders !== false);
+  const canRemind = Boolean(settings.entitlements.clientReminders);
   const [copied, setCopied] = useState(false);
   const refresh = () => {
     client.invalidateQueries({ queryKey: ["portal-settings", board.id] });
@@ -193,6 +199,8 @@ function ShareTab({
         welcome: welcome.trim() || null,
         allowRequests,
         weeklyUpdates: canAutoUpdate ? weeklyUpdates : false,
+        revisionLimit,
+        reminders,
       }),
     onSuccess: refresh,
   });
@@ -364,6 +372,48 @@ function ShareTab({
                 : "Weeks with no activity are skipped, and you get a copy of each email."}
         </Typography>
       </Box>
+      <Box>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={canRemind && reminders}
+              disabled={!canRemind}
+              onChange={(event) => setReminders(event.target.checked)}
+            />
+          }
+          label="Remind the client when approvals or items they owe sit for 2 days"
+        />
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          display="block"
+          ml={6}
+        >
+          {!canRemind
+            ? "Available on Pro and Team."
+            : !clientEmail.trim()
+              ? "Add the client's email above to turn this on."
+              : "One short email in your brand, at most every 3 days, only while something is waiting on them."}
+        </Typography>
+      </Box>
+      <TextField
+        select
+        label="Revision rounds included per item"
+        value={revisionLimit ?? 0}
+        onChange={(event) => {
+          const value = Number(event.target.value);
+          setRevisionLimit(value > 0 ? value : null);
+        }}
+        helperText="The client sees “Round 2 of 3”, and is told before asking for a round beyond your limit. You get an email when they do."
+        sx={{ maxWidth: 420 }}
+      >
+        <MenuItem value={0}>Don't show a limit</MenuItem>
+        {[1, 2, 3, 4, 5].map((value) => (
+          <MenuItem key={value} value={value}>
+            {value} {value === 1 ? "round" : "rounds"}
+          </MenuItem>
+        ))}
+      </TextField>
       <Stack direction="row" gap={1}>
         <Button
           variant="outlined"
@@ -381,7 +431,7 @@ function ShareTab({
       {settings.plan === "free" && (
         <Typography variant="body2" color="text.secondary">
           Free includes 1 live portal. Pro unlocks unlimited portals, your logo
-          and colors, and emailing AI updates to clients.
+          and colors, client reminders and emailing AI updates to clients.
         </Typography>
       )}
     </Stack>

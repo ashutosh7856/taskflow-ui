@@ -17,6 +17,8 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { api, errorMessage } from "../../lib/api";
+import type { FilePin } from "../../types";
+import { ProofImage } from "./ProofImage";
 
 export type CardFile = {
   id: string;
@@ -26,10 +28,14 @@ export type CardFile = {
   size: number;
   createdAt: string;
   url: string;
+  /** The client's name when they sent it through the portal. */
+  clientUploader?: string | null;
+  pins?: FilePin[];
 };
 
 /** File links come back as API-relative paths; make them absolute. */
 export function fileUrl(path: string) {
+  if (/^(https?:|data:|blob:)/.test(path)) return path;
   return `${(api.defaults.baseURL || "").replace(/\/$/, "")}${path}`;
 }
 
@@ -86,7 +92,9 @@ export function FileGrid({
                 {file.name}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                {formatBytes(file.size)}
+                {file.clientUploader
+                  ? `From ${file.clientUploader} · ${formatBytes(file.size)}`
+                  : formatBytes(file.size)}
               </Typography>
             </Box>
             {onDelete && (
@@ -216,6 +224,16 @@ export function CardFiles({ cardId }: { cardId: string }) {
           {errorMessage(remove.error)}
         </Alert>
       ) : null}
+      {files.data
+        ?.filter((file) => file.pins?.length)
+        .map((file) => (
+          <Box key={file.id} mb={1.5}>
+            <Typography variant="body2" fontWeight={600} mb={0.75}>
+              Client comments on {file.name}
+            </Typography>
+            <ProofImage file={file} pins={file.pins || []} />
+          </Box>
+        ))}
       {files.data?.length ? (
         <FileGrid
           files={files.data}

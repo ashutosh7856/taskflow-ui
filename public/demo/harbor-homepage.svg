@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" font-family="Georgia, 'Times New Roman', serif">
+  <rect width="1200" height="820" fill="#f7f1e8"/>
+  <!-- nav -->
+  <rect width="1200" height="76" fill="#fffaf2"/>
+  <circle cx="70" cy="38" r="18" fill="#1f5f4a"/>
+  <text x="100" y="46" font-size="24" fill="#1d2a24" font-weight="700">Harbor Coffee</text>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#3a4740">
+    <text x="640" y="44">Menu</text><text x="720" y="44">Our beans</text><text x="830" y="44">Visit</text>
+  </g>
+  <rect x="930" y="20" width="200" height="38" rx="19" fill="#1f5f4a"/>
+  <text x="1030" y="44" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#fff" font-weight="700">Book a table</text>
+  <!-- hero -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c98b5a"/><stop offset="1" stop-color="#5b3a26"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="76" width="1200" height="400" fill="url(#sky)"/>
+  <g opacity="0.35" fill="#2b1a10">
+    <rect x="760" y="210" width="300" height="200" rx="14"/>
+    <circle cx="880" cy="250" r="44"/>
+    <rect x="800" y="300" width="180" height="20" rx="10"/>
+  </g>
+  <text x="80" y="230" font-size="64" fill="#fffaf2" font-weight="700">Slow coffee,</text>
+  <text x="80" y="302" font-size="64" fill="#fffaf2" font-weight="700">by the water.</text>
+  <text x="82" y="352" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#f6e3d2">Roasted in small batches on Pier 4. Open every day from 7am.</text>
+  <rect x="80" y="388" width="190" height="50" rx="25" fill="#fffaf2"/>
+  <text x="175" y="420" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#1d2a24" font-weight="700">See the menu</text>
+  <!-- hours strip -->
+  <rect x="0" y="476" width="1200" height="64" fill="#1f5f4a"/>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#e8f2ec">
+    <text x="80" y="514">Mon–Fri 7:00–18:00</text><text x="420" y="514">Sat–Sun 8:00–17:00</text><text x="760" y="514">12 Pier Road, Harbor Bay</text>
+  </g>
+  <!-- cards -->
+  <g font-family="Helvetica, Arial, sans-serif">
+    <rect x="80" y="580" width="320" height="190" rx="16" fill="#fffaf2" stroke="#e6dccd"/>
+    <rect x="100" y="600" width="280" height="96" rx="10" fill="#d9b48f"/>
+    <text x="100" y="726" font-size="19" fill="#1d2a24" font-weight="700">Seasonal specials</text>
+    <text x="100" y="752" font-size="15" fill="#6b6359">Maple oat latte, cardamom bun</text>
+    <rect x="440" y="580" width="320" height="190" rx="16" fill="#fffaf2" stroke="#e6dccd"/>
+    <rect x="460" y="600" width="280" height="96" rx="10" fill="#a9c2b4"/>
+    <text x="460" y="726" font-size="19" fill="#1d2a24" font-weight="700">Our beans</text>
+    <text x="460" y="752" font-size="15" fill="#6b6359">Three single origins, roasted weekly</text>
+    <rect x="800" y="580" width="320" height="190" rx="16" fill="#fffaf2" stroke="#e6dccd"/>
+    <rect x="820" y="600" width="280" height="96" rx="10" fill="#c7b9d6"/>
+    <text x="820" y="726" font-size="19" fill="#1d2a24" font-weight="700">Private events</text>
+    <text x="820" y="752" font-size="15" fill="#6b6359">The loft seats 24. Ask us.</text>
+  </g>
+</svg>
