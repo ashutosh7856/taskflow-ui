@@ -15,6 +15,7 @@ import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
 import RadioButtonUncheckedRounded from "@mui/icons-material/RadioButtonUncheckedRounded";
 import EventRounded from "@mui/icons-material/EventRounded";
 import PersonRemoveRounded from "@mui/icons-material/PersonRemoveRounded";
+import RequestQuoteRounded from "@mui/icons-material/RequestQuoteRounded";
 import PublicRounded from "@mui/icons-material/PublicRounded";
 import {
   DndContext,
@@ -70,6 +71,7 @@ import {
 import { useUiStore } from "../../store/ui";
 import type { Activity, Board, Card as CardType, List } from "../../types";
 import { CardDrawer } from "../cards/CardDrawer";
+import { ExtrasDialog, type ExtraDraft } from "../../components/ExtrasDialog";
 import { AiPlannerDialog } from "../../components/AiPlannerDialog";
 import {
   ClientPortalDialog,
@@ -100,6 +102,7 @@ export function BoardPage() {
   const [flag, setFlag] = useState<Flag>("none");
   const [insightsOpen, setInsightsOpen] = useState(false);
   const [portalOpen, setPortalOpen] = useState(false);
+  const [extraDraft, setExtraDraft] = useState<ExtraDraft | null>(null);
   const portalSettings = usePortalSettings(boardId);
   const normalizedInviteEmail = inviteEmail.trim().toLowerCase();
   const sensors = useSensors(
@@ -427,6 +430,21 @@ export function BoardPage() {
             </Button>
           </Badge>
         </Tooltip>
+        {canManageMembers &&
+          (isClientBoard || portalSettings.data?.enabled) && (
+            <Button
+              variant="outlined"
+              startIcon={<RequestQuoteRounded />}
+              onClick={() => setExtraDraft({})}
+              sx={{
+                whiteSpace: "nowrap",
+                borderColor: "var(--line-strong)",
+                color: "var(--ink-soft)",
+              }}
+            >
+              Price an extra
+            </Button>
+          )}
         <Tooltip title="Paste meeting notes, PRs, commit logs, emails, briefs, or content plans">
           <Button
             variant="contained"
@@ -458,7 +476,7 @@ export function BoardPage() {
           startIcon={<GroupAddRounded />}
           onClick={() => setInviteOpen(true)}
           sx={{
-            display: { xs: "none", md: "inline-flex" },
+            display: { xs: "none", xl: "inline-flex" },
             color: "var(--ink-soft)",
           }}
         >
@@ -931,7 +949,26 @@ export function BoardPage() {
           )}
         </DialogActions>
       </Dialog>
-      <CardDrawer board={board.data} />
+      <CardDrawer
+        board={board.data}
+        onPriceExtra={
+          canManageMembers
+            ? (draft) => {
+                selectCard(null);
+                setExtraDraft(draft);
+              }
+            : undefined
+        }
+      />
+      <ExtrasDialog
+        boardId={boardId}
+        draft={extraDraft}
+        onClose={() => setExtraDraft(null)}
+        onOpenPortal={() => {
+          setExtraDraft(null);
+          setPortalOpen(true);
+        }}
+      />
       <ClientPortalDialog
         board={board.data}
         open={portalOpen}
@@ -977,6 +1014,10 @@ function activityMessage(action: string) {
     "card.delayed": "explained why a card is late",
     "approval.request": "sent a card for client approval",
     "approval.cancel": "withdrew an approval request",
+    "extra.sent": "sent a price for extra work",
+    "extra.withdrawn": "withdrew a price for extra work",
+    "extra.approved": "got an extra accepted by the client",
+    "extra.declined": "had an extra declined by the client",
     "card.deleted": "deleted a card",
     "card.member_added": "assigned a member to a card",
     "board.member_removed": "removed a member from the board",

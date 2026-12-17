@@ -43,7 +43,7 @@ const software = {
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   description:
-    "Client portal and project board for freelancers and small agencies: live progress, one-click client approvals, request intake and AI-written status updates.",
+    "Priced extras and a client project page for freelancers and small studios: clients accept the price of added work before it starts, approve designs and follow progress without an account.",
   offers: [
     { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
     {
@@ -97,15 +97,15 @@ const breadcrumbs = (items: Array<[string, string]>) => ({
 
 const staticPages: Record<string, Omit<PageMeta, "path">> = {
   "/": {
-    title: "Danto: Client portal & approvals for freelancers and agencies",
+    title: "Danto: get paid for extra client work, before you start",
     description:
-      "Give every client a live, branded portal. Clients see progress, approve work in one click and send requests, and AI drafts your weekly status update. Start free.",
+      "When a client asks for “one small thing”, send a price they accept on their phone. Scope, approvals and progress on one page, no client login. Free for one client.",
     jsonLd: [organization, website, software, faqPage(faqs)],
   },
   "/pricing": {
-    title: "Pricing · Danto client portals",
+    title: "Pricing · Danto",
     description:
-      "Free for one client portal. Pro is $19/month for unlimited portals, your branding and AI client updates. Team is $49/month with white-label portals and 10 seats.",
+      "Free for one client and three priced extras a month. Pro is $19/month for unlimited clients and extras, your branding and AI client updates. Team is $49/month with white-label portals and 10 seats.",
     jsonLd: [
       software,
       breadcrumbs([

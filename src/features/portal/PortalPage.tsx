@@ -3,7 +3,6 @@ import ChatBubbleOutlineRounded from "@mui/icons-material/ChatBubbleOutlineRound
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import { Alert, CircularProgress, Dialog, TextField } from "@mui/material";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { format, formatDistanceToNow, isBefore, startOfDay } from "date-fns";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -19,6 +18,13 @@ import {
   demoRespond,
   demoUpload,
 } from "./demoPortal";
+import { ExtraDialog, ExtrasRecord, ExtraToAnswer } from "./PortalExtras";
+import {
+  NameField,
+  publicApi,
+  rememberName,
+  storedName,
+} from "./portalShared";
 import "./portal.css";
 
 // The portal is the agency's page, not Danto's: its own typeface, loaded only
@@ -33,67 +39,6 @@ if (
   link.href =
     "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap";
   document.head.appendChild(link);
-}
-
-const publicApi = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000",
-  headers: { "Content-Type": "application/json" },
-});
-
-const NAME_KEY = "danto-portal-name";
-function storedName() {
-  try {
-    return localStorage.getItem(NAME_KEY) || "";
-  } catch {
-    return "";
-  }
-}
-function rememberName(name: string) {
-  try {
-    localStorage.setItem(NAME_KEY, name);
-  } catch {
-    /* private mode: name just won't be remembered */
-  }
-}
-
-/**
- * Who is answering. Pre-filled (from this browser, or the client name set on
- * the board) and shown as a line; the field only opens to change it.
- */
-function NameField({
-  name,
-  onChange,
-}: {
-  name: string;
-  onChange: (name: string) => void;
-}) {
-  const [editing, setEditing] = useState(!name.trim());
-  if (!editing && name.trim())
-    return (
-      <p className="pp-as">
-        Answering as <strong>{name}</strong>
-        <button
-          type="button"
-          className="pp-link"
-          onClick={() => {
-            onChange("");
-            setEditing(true);
-          }}
-        >
-          Not you?
-        </button>
-      </p>
-    );
-  return (
-    <TextField
-      label="Your name"
-      size="small"
-      value={name}
-      autoFocus={editing}
-      onChange={(event) => onChange(event.target.value)}
-      slotProps={{ htmlInput: { maxLength: 80 } }}
-    />
-  );
 }
 
 /** Dark or light text, whichever reads better on the brand colour. */
@@ -120,6 +65,9 @@ export function PortalPage({ demo = false }: { demo?: boolean }) {
   const [searchParams] = useSearchParams();
   const [openCardId, setOpenCardId] = useState<string | null>(
     searchParams.get("card"),
+  );
+  const [openExtraId, setOpenExtraId] = useState<string | null>(
+    searchParams.get("extra"),
   );
   const [requestOpen, setRequestOpen] = useState(false);
   const portal = useQuery({
@@ -163,7 +111,10 @@ export function PortalPage({ demo = false }: { demo?: boolean }) {
   const needed = allCards.filter(
     (card) => card.waitingOnClient && card.approvalStatus !== "pending",
   );
-  const forYou = pending.length + needed.length;
+  const extras = data?.extras || [];
+  const toAnswer = extras.filter((extra) => extra.status === "sent");
+  const openExtra = extras.find((extra) => extra.id === openExtraId) || null;
+  const forYou = pending.length + needed.length + toAnswer.length;
 
   useEffect(() => {
     if (data)
@@ -205,7 +156,7 @@ export function PortalPage({ demo = false }: { demo?: boolean }) {
         <div className="pp-demo" role="note">
           <span>
             <strong>Demo:</strong> this is what your client sees. Try
-            approving something. Nothing is saved.
+            accepting the extra. Nothing is saved.
           </span>
           <Link to="/login?mode=register&ref=demo" className="pp-demo-cta">
             Make one for your client, free
@@ -312,7 +263,9 @@ export function PortalPage({ demo = false }: { demo?: boolean }) {
             <div className="pp-review-head">
               <h2>Waiting for you</h2>
               <p>
-                {needed.length && pending.length
+                {toAnswer.length
+                  ? "Extra work is priced before it starts. Nothing is added until you accept."
+                  : needed.length && pending.length
                   ? "Approve finished work, and send what the team needs to keep going."
                   : needed.length
                     ? `${data.brand.name} needs something from you to keep going.`
@@ -320,6 +273,13 @@ export function PortalPage({ demo = false }: { demo?: boolean }) {
               </p>
             </div>
             <ul className="pp-review-list">
+              {toAnswer.map((extra) => (
+                <ExtraToAnswer
+                  key={extra.id}
+                  extra={extra}
+                  onOpen={() => setOpenExtraId(extra.id)}
+                />
+              ))}
               {needed.map((card) => (
                 <li key={card.id} className="pp-review-item">
                   <div className="pp-review-text">
@@ -374,6 +334,8 @@ export function PortalPage({ demo = false }: { demo?: boolean }) {
             </ul>
           </section>
         )}
+
+        <ExtrasRecord extras={extras} onOpen={setOpenExtraId} />
 
         <section className="pp-work">
           <div className="pp-work-head">
@@ -435,6 +397,17 @@ export function PortalPage({ demo = false }: { demo?: boolean }) {
           defaultName={data.board.clientName || ""}
           revisionLimit={data.board.revisionLimit ?? null}
           onClose={() => setOpenCardId(null)}
+        />
+      )}
+      {openExtra && (
+        <ExtraDialog
+          key={openExtra.id}
+          token={token}
+          extra={openExtra}
+          brand={data.brand.name}
+          style={style}
+          defaultName={data.board.clientName || ""}
+          onClose={() => setOpenExtraId(null)}
         />
       )}
       <RequestDialog

@@ -167,6 +167,36 @@ export function demoPortal(): PublicPortal {
     brand: { name: "Northline Studio", color: "#1f5f4a", logoUrl: null, showBadge: true },
     stats: { total: 0, completed: 0, awaitingApproval: 0, overdue: 0 },
     lists,
+    extras: [
+      {
+        id: "x-giftcards",
+        title: "Online gift cards",
+        note: "A gift card page with three amounts, paid online and sent by email. Includes one test purchase together.",
+        amountCents: 45000,
+        currency: "USD",
+        extraDays: 3,
+        status: "sent",
+        respondedBy: null,
+        respondedAt: null,
+        paid: false,
+        paymentUrl: null,
+        createdAt: ago(0.3),
+      },
+      {
+        id: "x-menu-pdf",
+        title: "Printable menu to match the site",
+        note: null,
+        amountCents: 18000,
+        currency: "USD",
+        extraDays: null,
+        status: "approved",
+        respondedBy: "Maya",
+        respondedAt: ago(6),
+        paid: true,
+        paymentUrl: null,
+        createdAt: ago(7),
+      },
+    ],
     requests: [],
   });
 }
@@ -181,6 +211,27 @@ function withStats(data: PublicPortal): PublicPortal {
       awaitingApproval: cards.filter((c) => c.approvalStatus === "pending").length,
       overdue: 0,
     },
+  };
+}
+
+export function demoAnswerExtra(
+  data: PublicPortal,
+  extraId: string,
+  kind: "approved" | "declined",
+  authorName: string,
+): PublicPortal {
+  return {
+    ...data,
+    extras: data.extras?.map((extra) =>
+      extra.id === extraId
+        ? {
+            ...extra,
+            status: kind,
+            respondedBy: authorName || "Maya",
+            respondedAt: new Date().toISOString(),
+          }
+        : extra,
+    ),
   };
 }
 

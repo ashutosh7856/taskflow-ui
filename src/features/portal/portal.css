@@ -899,3 +899,51 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Priced extra work */
+.pp-price {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--pp-ink);
+  font-variant-numeric: tabular-nums;
+}
+.pp-status.is-declined {
+  background: var(--pp-bg);
+  color: var(--pp-ink-2);
+}
+.pp-extras {
+  padding-top: 56px;
+}
+.pp-extras-total {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pp-title-button {
+  all: unset;
+  cursor: pointer;
+}
+.pp-title-button:hover {
+  text-decoration: underline;
+}
+.pp-title-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.pp-extra-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  color: var(--pp-muted);
+}
+.pp-extra-price strong {
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--pp-ink);
+  font-variant-numeric: tabular-nums;
+}
+a.pp-btn {
+  text-decoration: none;
+}

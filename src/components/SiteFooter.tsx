@@ -73,8 +73,8 @@ export function SiteFooter() {
               maxWidth={300}
               lineHeight={1.6}
             >
-              Client portals, one-click approvals and AI status updates for
-              freelancers and small agencies.
+              Priced extras, approvals and a project page your client can
+              open, for freelancers and small studios.
             </Typography>
             <Typography
               fontSize={14}

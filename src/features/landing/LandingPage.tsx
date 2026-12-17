@@ -59,35 +59,35 @@ const audiences = [
 
 const pains = [
   {
-    quote: "“Hey, just checking in. Any update?”",
-    copy: "Clients chase you because they can’t see the work. Each reply pulls you out of it.",
-  },
-  {
-    quote: "“Which version did we approve?”",
-    copy: "Sign-offs get lost in email and chat threads, and then nobody agrees on scope.",
-  },
-  {
     quote: "“Can we add one small thing?”",
-    copy: "Requests arrive by DM, call and comment. Half never make it onto your list.",
+    copy: "Saying yes is easier than writing a quote for it. Ten small things later, you’ve worked a week for free.",
   },
   {
-    quote: "Friday evening: writing status reports",
-    copy: "Turning your board into a polite update takes about an hour per client, every week.",
+    quote: "“I thought that was included.”",
+    copy: "The invoice surprises them because nobody agreed a price before the work started.",
+  },
+  {
+    quote: "“Just one more round of changes.”",
+    copy: "Nobody is counting revisions, so round six costs the client the same as round one.",
+  },
+  {
+    quote: "“When did we agree to that?”",
+    copy: "The yes was on a call, or in a chat from March. Now it’s your word against theirs.",
   },
 ];
 
 const steps = [
   {
-    title: "Set up the project",
-    copy: "Start from the client template or paste the brief and let AI draft the stages and deliverables. Edit anything.",
+    title: "Share one project link",
+    copy: "Your client gets a private page with progress, files and designs to approve. They never make an account.",
   },
   {
-    title: "Share one private link",
-    copy: "Your client opens a branded portal showing progress, what’s next and what needs their input. No account, no password.",
+    title: "Price what’s extra",
+    copy: "When they ask for more, turn the request into a price. Add the days it needs and your own payment link.",
   },
   {
-    title: "Let the busywork run itself",
-    copy: "Request approvals with one click, collect requests in one place, and send a weekly update that AI drafts from the board.",
+    title: "Start once they accept",
+    copy: "They accept or decline from their phone. Their name, the time and the price stay on the project for both of you.",
   },
 ];
 
@@ -98,8 +98,32 @@ const comparison: Array<{
   email: [Mark, string];
 }> = [
   {
+    row: "Extra work priced before it starts",
+    danto: "Client accepts or declines",
+    board: ["no", "No prices"],
+    email: ["partial", "If you write the email"],
+  },
+  {
+    row: "A record of what was agreed",
+    danto: "Name, time and price",
+    board: ["no", "Comments at best"],
+    email: ["partial", "Buried in threads"],
+  },
+  {
+    row: "Revision rounds are counted",
+    danto: "“Revision 2 of 3”, seen by both",
+    board: ["no", "You keep count"],
+    email: ["no", "You keep count"],
+  },
+  {
+    row: "Requests land on your board",
+    danto: "Straight from the client’s page",
+    board: ["partial", "Needs a guest account"],
+    email: ["no", "You copy them over"],
+  },
+  {
     row: "Clients see live progress",
-    danto: "Branded portal, no login",
+    danto: "Their own page, no login",
     board: ["partial", "Your whole board, as is"],
     email: ["no", "Only when you write"],
   },
@@ -108,30 +132,6 @@ const comparison: Array<{
     danto: "Hide any card with one switch",
     board: ["no", "Everything is visible"],
     email: ["partial", "Easy to forward by mistake"],
-  },
-  {
-    row: "Approvals with a record",
-    danto: "One click, timestamped",
-    board: ["no", "Comments at best"],
-    email: ["partial", "Buried in threads"],
-  },
-  {
-    row: "Requests land on your board",
-    danto: "Straight from the portal",
-    board: ["partial", "Needs a guest account"],
-    email: ["no", "You copy them over"],
-  },
-  {
-    row: "Weekly status update",
-    danto: "AI drafts it from the board",
-    board: ["no", "Written by hand"],
-    email: ["no", "Written by hand"],
-  },
-  {
-    row: "Your brand",
-    danto: "Logo, name and colour",
-    board: ["no", "Their branding"],
-    email: ["partial", "Your signature only"],
   },
 ];
 
@@ -238,19 +238,19 @@ export function LandingPage() {
           <Container maxWidth="xl" className="lp-hero-grid">
             <Box className="lp-hero-copy">
               <Typography className="lp-kicker">
-                Client portals for freelancers and small agencies
+                For fixed-price client work
               </Typography>
               <Typography component="h1" className="lp-h1">
-                Stop answering{" "}
+                Stop doing{" "}
                 <Box component="span" className="landing-highlight">
-                  “any&nbsp;update?”
+                  “one&nbsp;small&nbsp;thing”
                 </Box>{" "}
-                emails.
+                for free.
               </Typography>
               <Typography className="lp-lede">
-                Danto turns your project board into a live, branded page for
-                each client. They follow progress, approve work in one click and
-                send requests in one place. AI drafts the weekly update for you.
+                When a client asks for more, send them a price. They accept it
+                on their phone before you start, on the same page where they
+                follow the project and approve your work.
               </Typography>
               <Stack
                 direction={{ xs: "column", sm: "row" }}
@@ -275,14 +275,14 @@ export function LandingPage() {
                   color="inherit"
                   className="lp-cta-secondary"
                 >
-                  See what clients see
+                  Try it as the client
                 </Button>
               </Stack>
               <Stack component="ul" className="lp-proof">
                 {[
                   "14 days of Pro included, no card needed",
                   "Clients never create an account",
-                  "One client portal free forever",
+                  "One client and 3 extras a month, free forever",
                 ].map((item) => (
                   <li key={item}>
                     <span className="lp-bullet" aria-hidden="true" />
@@ -322,8 +322,8 @@ export function LandingPage() {
         {/* Problem */}
         <Container maxWidth="xl" className="lp-section">
           <SectionIntro
-            title="The work is the easy part. Keeping clients in the loop isn’t."
-            copy="Check-ins, approval chasing and status reports quietly take hours each week. Your board already has the answers. Danto shares them with your client."
+            title="Small favours are the most expensive work you do."
+            copy="In a 2025 survey of 273 US agency leaders by Ignition, 57% said they lose $1,000 to $5,000 a month to work they never bill."
           />
           <Box className="lp-pains">
             {pains.map((pain) => (
@@ -343,8 +343,8 @@ export function LandingPage() {
         <Box id="how" className="lp-how">
           <Container maxWidth="xl" className="lp-section">
             <SectionIntro
-              title="Up and running before your next client call."
-              copy="Keep working on a kanban board the way you already do. Danto turns that board into the client’s view."
+              title="Ready before the next “quick question”."
+              copy="Keep your contract, your invoices and the way you get paid. Danto handles the moment between “can you also…” and starting the work."
             />
             <Box component="ol" className="lp-steps">
               {steps.map((step, index) => (
@@ -369,15 +369,15 @@ export function LandingPage() {
           <Container maxWidth="xl" className="lp-section">
             <SectionIntro
               dark
-              title="Everything a client needs to see. Nothing they shouldn’t."
-              copy="Danto does one job well: it keeps clients informed and sign-offs moving. Keep your contracts and invoices where they already are."
+              title="One page your client actually opens."
+              copy="Prices get answered because they sit next to the work: progress, files, designs to approve and what you need from them."
             />
             <Box className="lp-bento">
               <BentoTile
                 className="span-4"
                 icon={<TaskAltRounded />}
                 title="Approvals with feedback pinned to the design"
-                copy="Clients tap the exact spot that needs to change, then approve or ask for changes. Every answer is timestamped, and each item shows “Revision 2 of 3”, so an extra round gets quoted instead of done for free."
+                copy="Clients tap the exact spot that needs to change, then approve or ask for changes. Each item shows “Revision 2 of 3”. When a client goes past the limit, you can price the round in two taps."
               >
                 <Box className="lp-mini-email">
                   <Typography fontSize={12} color="#77736b">
@@ -435,7 +435,7 @@ export function LandingPage() {
         <Container maxWidth="lg" id="compare" className="lp-section">
           <SectionIntro
             title="Why not just share the board?"
-            copy="A shared board shows clients your whole workspace. Email threads hide the project. Danto gives clients their own view of it."
+            copy="A shared board has no prices. An email thread has no record anyone can find. Danto keeps the request, the price and the answer together."
           />
           <Box className="lp-compare-wrap">
             <Box component="table" className="lp-compare">
@@ -488,7 +488,7 @@ export function LandingPage() {
             >
               <SectionIntro
                 flush
-                title="Simple pricing that grows with your client list."
+                title="One accepted extra can pay for the month."
                 copy="Every new account gets 14 days of Pro, no card needed, and you're never charged automatically when it ends. Keep Pro for $19/month: add a card during the trial and the first charge happens on your trial end date. Your clients never pay or sign up."
               />
               <IntervalToggle value={interval} onChange={setBillingInterval} />
@@ -621,13 +621,13 @@ export function LandingPage() {
         <Container maxWidth="xl" sx={{ pb: { xs: 8, md: 12 } }}>
           <Box className="landing-final-cta lp-final">
             <Typography component="h2" className="lp-final-title">
-              Send a link. Get the approval. Get paid sooner.
+              The next “small thing” could be a paid one.
             </Typography>
             <Typography
               sx={{ color: "#b9b7af", mt: 2, maxWidth: 560, fontSize: 18 }}
             >
-              Set up your first client portal in a few minutes. Your next client
-              will notice the difference.
+              Set up a project, share the link, and have a price ready the next
+              time a client asks for more.
             </Typography>
             <Button
               component={Link}
@@ -642,7 +642,7 @@ export function LandingPage() {
                 "&:hover": { bgcolor: "#e5ff94" },
               }}
             >
-              {signedIn ? "Open your projects" : "Create your free portal"}
+              {signedIn ? "Open your projects" : "Start free"}
             </Button>
           </Box>
         </Container>
@@ -752,8 +752,7 @@ function MarkCell({ mark, text }: { mark: Mark; text: string }) {
 
 /**
  * The hero shows one project two ways: the freelancer's board and the
- * client's portal. Internal cards vanish in the client view, which is the
- * whole product in one glance.
+ * client's page, where a priced extra waits for a yes or no.
  */
 function HeroDemo() {
   const reduceMotion = useReducedMotion();
@@ -815,13 +814,13 @@ function HeroDemo() {
           </Stack>
           <Box className="lp-demo-columns">
             <DemoColumn title="To do">
-              <DemoCard title="CMS setup" />
+              <DemoCard title="Homepage build" />
               <DemoCard title="Rates & margin sheet" internal />
             </DemoColumn>
-            <DemoColumn title="Review">
+            <DemoColumn title="Extras">
               <DemoCard
-                title="Homepage design, v2"
-                tag={approved ? "Approved by client" : "Waiting on client"}
+                title="Online gift cards"
+                tag={approved ? "$450 accepted" : "Client deciding on $450"}
                 tone={approved ? "green" : "amber"}
               />
             </DemoColumn>
@@ -854,16 +853,29 @@ function HeroDemo() {
             </Box>
             <span className="lp-pill small live">Live</span>
           </Stack>
-          <DemoStages approved={approved} />
+          <DemoStages />
           <Box className="lp-demo-approval">
             <span className={`lp-pill small ${approved ? "green" : "amber"}`}>
-              {approved ? "Approved, thank you" : "Waiting on you"}
+              {approved ? "Accepted, work can start" : "Extra work"}
             </span>
-            <Typography fontWeight={800} mt={1}>
-              Homepage design, v2
-            </Typography>
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="baseline"
+              gap={2}
+              mt={1}
+            >
+              <Typography fontWeight={800}>Online gift cards</Typography>
+              <Typography
+                fontWeight={800}
+                fontSize={22}
+                sx={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                $450
+              </Typography>
+            </Stack>
             <Typography fontSize={13} color="text.secondary">
-              New hero, pricing section and mobile navigation.
+              Three amounts, paid online. Adds 3 days.
             </Typography>
             {!approved ? (
               <Stack direction="row" gap={1} mt={1.5}>
@@ -873,9 +885,9 @@ function HeroDemo() {
                   onClick={() => setApproved(true)}
                   tabIndex={view === "client" ? 0 : -1}
                 >
-                  Approve
+                  Accept $450
                 </button>
-                <span className="lp-pill">Request changes</span>
+                <span className="lp-pill">Decline</span>
               </Stack>
             ) : (
               <button
@@ -906,9 +918,9 @@ function HeroDemo() {
 const stages = ["Discovery", "Design", "Build", "Launch"];
 
 /** Client-side progress: a stage tracker in the client's brand colour. */
-function DemoStages({ approved }: { approved: boolean }) {
-  const current = approved ? 2 : 1;
-  const percent = approved ? 72 : 48;
+function DemoStages() {
+  const current = 1;
+  const percent = 48;
   return (
     <Box className="lp-demo-stages">
       <Stack
@@ -1002,12 +1014,10 @@ function DemoCard({
 
 function SavingsCalculator() {
   const [clients, setClients] = useState(4);
-  const [hours, setHours] = useState(1.5);
+  const [hours, setHours] = useState(2);
   const [rate, setRate] = useState(60);
-  // Assumption shown to the visitor: a live portal and drafted updates cut
-  // time spent on status work roughly in half.
-  const savedHours = Math.round(clients * hours * 4.33 * 0.5);
-  const value = savedHours * rate;
+  const unpaidHours = clients * hours;
+  const value = Math.round(unpaidHours * rate);
   const plan = clients <= 1 ? 0 : 19;
 
   return (
@@ -1018,7 +1028,7 @@ function SavingsCalculator() {
           className="lp-h2"
           sx={{ fontSize: { xs: 32, md: 44 } }}
         >
-          What is status work costing you?
+          What are small favours costing you?
         </Typography>
         <Typography
           color="text.secondary"
@@ -1026,8 +1036,8 @@ function SavingsCalculator() {
           lineHeight={1.7}
           maxWidth={520}
         >
-          Move the sliders to match your week. We assume Danto cuts the time you
-          spend on updates, check-ins and approval chasing by about half.
+          Count the extras you did last month without charging: added pages,
+          late changes, one more round.
         </Typography>
         <Stack spacing={3} mt={4} maxWidth={520}>
           <CalcSlider
@@ -1040,11 +1050,11 @@ function SavingsCalculator() {
             onChange={setClients}
           />
           <CalcSlider
-            label="Hours per client each week on updates and check-ins"
+            label="Unpaid extra hours per client, each month"
             value={hours}
             display={`${hours} h`}
             min={0.5}
-            max={4}
+            max={10}
             step={0.5}
             onChange={setHours}
           />
@@ -1060,12 +1070,10 @@ function SavingsCalculator() {
         </Stack>
       </Box>
       <Box className="lp-calc-result" aria-live="polite">
+        <Typography sx={{ color: "#b9b7af" }}>You work about</Typography>
+        <Typography className="lp-calc-number">{unpaidHours} hours</Typography>
         <Typography sx={{ color: "#b9b7af" }}>
-          You could get back about
-        </Typography>
-        <Typography className="lp-calc-number">{savedHours} hours</Typography>
-        <Typography sx={{ color: "#b9b7af" }}>
-          a month, worth roughly
+          a month unpaid. At your rate, that’s
         </Typography>
         <Typography className="lp-calc-number acid">
           ${value.toLocaleString("en-US")}
@@ -1073,8 +1081,8 @@ function SavingsCalculator() {
         <Box className="lp-calc-divider" />
         <Typography sx={{ color: "#dcdad3" }}>
           {plan
-            ? `Danto Pro costs $${plan} a month, or less on the yearly plan.`
-            : "With one client, Danto is free."}
+            ? `Not every client will say yes. Pro costs $${plan} a month, so ${value >= plan * 2 ? "a small part of this covers it" : "compare it with what you’d really bill"}.`
+            : "Not every client will say yes. With one client, Danto is free."}
         </Typography>
       </Box>
     </Box>

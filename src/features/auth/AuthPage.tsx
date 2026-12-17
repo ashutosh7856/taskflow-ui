@@ -87,7 +87,7 @@ export function AuthPage() {
         <AnimatedContent>
           <Box sx={{ position: "relative", maxWidth: 620 }}>
             <Typography className="mono-label" sx={{ color: "#d8ff63", mb: 2 }}>
-              Client portals for freelancers
+              For fixed-price client work
             </Typography>
             <Typography
               component="h1"
@@ -97,24 +97,24 @@ export function AuthPage() {
                 lineHeight: 0.94,
               }}
             >
-              Your clients,{" "}
+              Extra work,{" "}
               <Box component="span" sx={{ color: "#d8ff63" }}>
-                always
+                agreed
               </Box>{" "}
-              in the loop.
+              before you start.
             </Typography>
             <Typography
               fontSize={18}
               sx={{ color: "#b9b7af", mt: 3, lineHeight: 1.7, maxWidth: 520 }}
             >
-              Share live progress, collect approvals in one click and send
-              polished weekly updates, all from the board you already work in.
+              Send a price when a client asks for more. They accept it on the
+              same page where they follow the project and approve your work.
             </Typography>
             <Stack spacing={1.5} mt={4}>
               {[
-                "A branded portal for every client",
-                "One-click approvals with a paper trail",
-                "AI-written weekly status updates",
+                "Priced extras your client can accept by phone",
+                "Designs approved, and revisions counted",
+                "One project page, with no client login",
               ].map((item) => (
                 <Stack
                   key={item}
@@ -165,7 +165,7 @@ export function AuthPage() {
           <Typography color="text.secondary" mt={1} mb={3}>
             {mode === "login"
               ? "Pick up where you left off."
-              : "Set up your first client portal in about two minutes. No card needed."}
+              : "Set up your first client project in about two minutes. No card needed."}
           </Typography>
           <Tabs
             value={mode}

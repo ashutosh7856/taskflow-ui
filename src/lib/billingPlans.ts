@@ -6,7 +6,8 @@ export const offers = [
     yearlyPrice: 0,
     line: "Try it with your next client",
     features: [
-      "1 live client portal",
+      "1 client project page",
+      "3 priced extras a month",
       "Approvals with pinned feedback on designs",
       "Client file uploads · 250 MB storage",
       "Revision rounds the client can see",
@@ -21,9 +22,10 @@ export const offers = [
     yearlyPrice: 190,
     line: "For freelancers with several clients",
     features: [
-      "Unlimited client portals",
+      "Unlimited client project pages",
+      "Unlimited priced extras",
       "Your logo, name & colors",
-      "Automatic reminders when clients go quiet",
+      "Reminders for unanswered prices and approvals",
       "AI weekly client updates, sent from Danto",
       "10 GB file storage · 50 MB per file",
       "3 teammates · unlimited boards",

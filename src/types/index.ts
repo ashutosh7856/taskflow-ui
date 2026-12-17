@@ -189,6 +189,43 @@ export interface PortalSettings {
   feedback: ClientFeedback[];
 }
 
+export type ExtraStatus = "sent" | "approved" | "declined" | "withdrawn";
+
+/** Priced work outside the scope, as the team sees it. */
+export interface Extra {
+  id: string;
+  cardId: string | null;
+  title: string;
+  note: string | null;
+  amountCents: number;
+  currency: string;
+  extraDays: number | null;
+  paymentUrl: string | null;
+  status: ExtraStatus;
+  respondedBy: string | null;
+  respondedAt: string | null;
+  declineReason: string | null;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+/** The same, as the client sees it. */
+export interface PublicPortalExtra {
+  id: string;
+  title: string;
+  note: string | null;
+  amountCents: number;
+  currency: string;
+  extraDays: number | null;
+  status: Exclude<ExtraStatus, "withdrawn">;
+  respondedBy: string | null;
+  respondedAt: string | null;
+  paid: boolean;
+  /** Only once accepted and not yet paid. */
+  paymentUrl: string | null;
+  createdAt: string;
+}
+
 export interface PublicPortalCard {
   files?: Array<{
     id: string;
@@ -260,6 +297,8 @@ export interface PublicPortal {
     overdue: number;
   };
   lists: Array<{ id: string; name: string; cards: PublicPortalCard[] }>;
+  /** Missing while an older API version is still live. */
+  extras?: PublicPortalExtra[];
   requests: Array<{
     id: string;
     authorName: string;

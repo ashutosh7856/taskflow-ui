@@ -60,7 +60,14 @@ function localDateInput(iso: string) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export function CardDrawer({ board }: { board: Board }) {
+export function CardDrawer({
+  board,
+  onPriceExtra,
+}: {
+  board: Board;
+  /** Managers only: price this card as work outside the scope. */
+  onPriceExtra?: (draft: { cardId: string; title: string }) => void;
+}) {
   const cardId = useUiStore((state) => state.selectedCardId);
   const fullScreen = useMediaQuery("(max-width:600px)");
   const close = useUiStore((state) => state.setSelectedCardId);
@@ -285,6 +292,8 @@ export function CardDrawer({ board }: { board: Board }) {
                 }
                 approval={approval}
                 workflow={workflow}
+                revisionLimit={portal.data?.revisionLimit ?? null}
+                onPriceExtra={onPriceExtra}
               />
               <TextField
                 label="Card title"
@@ -720,7 +729,11 @@ function ClientPanel({
   onVisibility,
   approval,
   workflow,
+  revisionLimit,
+  onPriceExtra,
 }: {
+  revisionLimit: number | null;
+  onPriceExtra?: (draft: { cardId: string; title: string }) => void;
   workflow: Workflow;
   card: Card;
   portalEnabled: boolean;
@@ -737,6 +750,8 @@ function ClientPanel({
   };
 }) {
   const status = card.approvalStatus || "none";
+  const overLimit =
+    revisionLimit !== null && (card.revisionRound || 0) > revisionLimit;
   const statusText = {
     none: "Not sent for approval",
     pending: "Waiting for client approval",
@@ -769,6 +784,7 @@ function ClientPanel({
           {!!card.revisionRound && (
             <Typography variant="body2" color="text.secondary">
               Revision round {card.revisionRound}
+              {overLimit && `, ${revisionLimit} included`}
             </Typography>
           )}
           {!portalEnabled && (
@@ -804,6 +820,34 @@ function ClientPanel({
           </Button>
         )}
       </Stack>
+      {onPriceExtra && portalEnabled && !card.isCompleted && (
+        <Stack
+          direction="row"
+          alignItems="center"
+          flexWrap="wrap"
+          gap={1}
+          mt={1.5}
+        >
+          <Typography variant="body2" sx={{ flex: 1, minWidth: 180 }}>
+            {overLimit
+              ? "This round is past what the project includes."
+              : "Not part of the original project?"}
+          </Typography>
+          <Button
+            variant={overLimit ? "contained" : "text"}
+            onClick={() =>
+              onPriceExtra({
+                cardId: card.id,
+                title: overLimit
+                  ? `Extra revision round: ${card.title}`.slice(0, 180)
+                  : card.title,
+              })
+            }
+          >
+            {overLimit ? "Price this round" : "Price as an extra"}
+          </Button>
+        </Stack>
+      )}
       {approval.isSuccess && approval.variables === "request" && (
         <Typography variant="body2" mt={1}>
           {approval.data?.emailed

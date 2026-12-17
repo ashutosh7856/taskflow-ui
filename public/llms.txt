@@ -1,11 +1,13 @@
 # Danto
 
-> Danto is a client portal and project board for freelancers and small agencies. Each client gets a live, branded web page showing project progress; clients approve deliverables in one click, submit new requests, and receive AI-written weekly status updates. Clients never need an account.
+> Danto helps freelancers and small studios get paid for work outside the agreed scope. When a client asks for more, the freelancer sends a price; the client accepts or declines it on the same no-login page where they follow the project and approve designs.
 
 Website: https://danto.app
 Support: support@danto.app
 
 ## What Danto does
+- Priced extras: send a price, extra days and an optional payment link for added work. The client accepts or declines, and the name, time and price are recorded. Danto does not process the payment or take a cut.
+- Revision limits: both sides see "Revision 2 of 3", and a round past the limit can be priced.
 - Live client portal: a private, no-login link per project showing progress, stages, due dates and what's waiting on the client.
 - One-click approvals: freelancers press "Request approval" on a deliverable; the client approves or requests changes from an email or the portal. Every approval is recorded with name and time.
 - Request intake: clients submit new requests from the portal; they become cards on the freelancer's board.
@@ -15,8 +17,8 @@ Support: support@danto.app
 - AI project planner: paste a brief, meeting notes or a proposal and get a structured board.
 
 ## Pricing (USD, billed monthly, cancel anytime)
-- Free: $0. 1 live client portal, approvals and client requests, 3 boards, 10 AI actions per month.
-- Pro: $19/month. Unlimited client portals, custom branding, AI client updates sent from Danto, approval emails, 3 teammates, 300 AI actions per month.
+- Free: $0. 1 live client portal, 3 priced extras per month, approvals and client requests, 3 boards, 10 AI actions per month.
+- Pro: $19/month. Unlimited client portals and priced extras, custom branding, AI client updates sent from Danto, approval emails, 3 teammates, 300 AI actions per month.
 - Team: $49/month. Everything in Pro plus white-label portals, 10 teammates, Workspace Pulse overview, 1,500 AI actions per month, priority support.
 
 ## Who it's for

@@ -39,13 +39,13 @@ const businessPhone = import.meta.env.VITE_BUSINESS_PHONE || "+91 70119 43774";
 const pages: Record<string, Page> = {
   "/about": {
     eyebrow: "About Danto",
-    title: "Client work runs on trust. Trust runs on visibility.",
+    title: "Extra work should be agreed before it starts.",
     intro:
-      "Danto is a client portal and project board for freelancers and small agencies. It gives every client a live view of their project, a one-click way to approve work, and a clear place to send requests, so nobody has to chase anybody.",
+      "Danto is for freelancers and small studios who work at a fixed price. Each client gets a page where they follow the project, approve designs, and accept or decline the price of anything extra before you start on it.",
     sections: [
       {
         title: "Why we built it",
-        body: "Most freelancers don't lose clients over the quality of their work. They lose them over communication: slow updates, approvals lost in email threads, and requests that arrive through five different channels. Danto turns the board you already work from into a client experience that answers those questions before they're asked.",
+        body: "Extra requests arrive one at a time, and each one feels too small to quote. So the work gets done for free, or it turns up on the invoice as a surprise. Danto makes sending a price quick enough to do every time, and keeps the answer where both sides can find it.",
       },
       {
         title: "Who it's for",

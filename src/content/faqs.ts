@@ -1,6 +1,22 @@
 /** Landing-page FAQ. Also emitted as FAQPage structured data. */
 export const faqs = [
   {
+    q: "What counts as an extra?",
+    a: "Anything the client asks for that wasn’t in the price you agreed: a new page, a late change, another revision round. You decide what’s extra. Danto sends the price, collects the answer and keeps the record.",
+  },
+  {
+    q: "Does Danto take a cut or handle the payment?",
+    a: "No. Add your own payment link from Stripe, PayPal, Wise or similar and the client pays you directly. The link appears once they accept. You mark it as paid, and you still send your own invoice.",
+  },
+  {
+    q: "Won’t this annoy my clients?",
+    a: "Most people mind a surprise on the invoice more than a price up front. They can decline in one tap and the original project carries on as planned. For a real favour, just do it: nothing forces you to price it.",
+  },
+  {
+    q: "Is accepting an extra a signed contract?",
+    a: "It’s a clear written record: what was offered, the price, who accepted and when. It isn’t a certified e-signature and doesn’t replace your contract. A line in your contract saying extras are approved in writing helps. For legal advice, ask a lawyer.",
+  },
+  {
     q: "Do my clients need to create an account?",
     a: "No. They open a private link and can follow progress, approve work and send requests. You can replace the link at any time and the old one stops working.",
   },
@@ -10,11 +26,11 @@ export const faqs = [
   },
   {
     q: "How is this different from sharing a Trello or Notion board?",
-    a: "A shared board shows your whole internal workspace under someone else’s branding, and it has no approval flow. Danto gives clients their own branded view with one-click approvals, a place to send requests, and weekly status updates.",
+    a: "A shared board shows your whole internal workspace under someone else’s branding, and it has no approval flow. Danto gives clients their own branded view with one-click approvals, a place to send requests, and weekly status updates. It also lets you price extra work and get a yes before you start.",
   },
   {
     q: "Is there really a free plan?",
-    a: "Yes. Free includes one live client portal forever, with approvals and requests. Every new account also starts with 14 days of Pro, no card needed. Upgrade when you want portals for every client, your branding and emailed AI updates.",
+    a: "Yes. Free includes one client project page forever, with approvals, requests and three priced extras a month. Every new account also starts with 14 days of Pro, no card needed. Upgrade when you want portals for every client, your branding and emailed AI updates.",
   },
   {
     q: "What happens when the Pro trial ends?",
