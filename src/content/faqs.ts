@@ -10,7 +10,7 @@ export const faqs = [
   },
   {
     q: "Does Danto take a cut or handle the payment?",
-    a: "No. Add your own payment link from Stripe, PayPal, Wise or similar and the client pays you directly. The link appears once they accept. You mark it as paid, and you still send your own invoice.",
+    a: "No. Your client pays you directly, the way you already get paid: bank transfer, UPI, PayPal, Wise or a payment link. Danto sends the invoice with your payment details, reminds the client when it’s overdue, and emails a receipt when you mark it paid.",
   },
   {
     q: "Won’t this annoy my clients?",

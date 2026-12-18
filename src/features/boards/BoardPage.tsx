@@ -16,6 +16,7 @@ import RadioButtonUncheckedRounded from "@mui/icons-material/RadioButtonUnchecke
 import EventRounded from "@mui/icons-material/EventRounded";
 import PersonRemoveRounded from "@mui/icons-material/PersonRemoveRounded";
 import RequestQuoteRounded from "@mui/icons-material/RequestQuoteRounded";
+import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import PublicRounded from "@mui/icons-material/PublicRounded";
 import {
   DndContext,
@@ -72,6 +73,7 @@ import { useUiStore } from "../../store/ui";
 import type { Activity, Board, Card as CardType, List } from "../../types";
 import { CardDrawer } from "../cards/CardDrawer";
 import { ExtrasDialog, type ExtraDraft } from "../../components/ExtrasDialog";
+import { InvoicesDialog } from "../../components/InvoicesDialog";
 import { AiPlannerDialog } from "../../components/AiPlannerDialog";
 import {
   ClientPortalDialog,
@@ -103,6 +105,7 @@ export function BoardPage() {
   const [insightsOpen, setInsightsOpen] = useState(false);
   const [portalOpen, setPortalOpen] = useState(false);
   const [extraDraft, setExtraDraft] = useState<ExtraDraft | null>(null);
+  const [invoicesOpen, setInvoicesOpen] = useState(false);
   const portalSettings = usePortalSettings(boardId);
   const normalizedInviteEmail = inviteEmail.trim().toLowerCase();
   const sensors = useSensors(
@@ -443,6 +446,21 @@ export function BoardPage() {
               }}
             >
               Price an extra
+            </Button>
+          )}
+        {canManageMembers &&
+          (isClientBoard || portalSettings.data?.enabled) && (
+            <Button
+              variant="outlined"
+              startIcon={<ReceiptLongRounded />}
+              onClick={() => setInvoicesOpen(true)}
+              sx={{
+                whiteSpace: "nowrap",
+                borderColor: "var(--line-strong)",
+                color: "var(--ink-soft)",
+              }}
+            >
+              Invoices
             </Button>
           )}
         <Tooltip title="Paste meeting notes, PRs, commit logs, emails, briefs, or content plans">
@@ -966,6 +984,15 @@ export function BoardPage() {
         onClose={() => setExtraDraft(null)}
         onOpenPortal={() => {
           setExtraDraft(null);
+          setPortalOpen(true);
+        }}
+      />
+      <InvoicesDialog
+        boardId={boardId}
+        open={invoicesOpen}
+        onClose={() => setInvoicesOpen(false)}
+        onOpenPortal={() => {
+          setInvoicesOpen(false);
           setPortalOpen(true);
         }}
       />

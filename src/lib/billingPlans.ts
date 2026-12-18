@@ -8,6 +8,7 @@ export const offers = [
     features: [
       "1 client project page",
       "3 priced extras a month",
+      "3 invoices a month",
       "Approvals with pinned feedback on designs",
       "Client file uploads · 250 MB storage",
       "Revision rounds the client can see",
@@ -23,7 +24,7 @@ export const offers = [
     line: "For freelancers with several clients",
     features: [
       "Unlimited client project pages",
-      "Unlimited priced extras",
+      "Unlimited priced extras and invoices",
       "Your logo, name & colors",
       "Reminders for unanswered prices and approvals",
       "AI weekly client updates, sent from Danto",

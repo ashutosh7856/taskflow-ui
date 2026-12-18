@@ -100,6 +100,10 @@ const DemoPortalPage = named(
   () => import("./features/portal/PortalPage"),
   "DemoPortalPage",
 );
+const InvoicePage = named(
+  () => import("./features/portal/InvoicePage"),
+  "InvoicePage",
+);
 const PortalPage = named(
   () => import("./features/portal/PortalPage"),
   "PortalPage",
@@ -148,6 +152,10 @@ export const routes = [
   {
     path: "/p/:token",
     element: <ForceLight>{page(<PortalPage />)}</ForceLight>,
+  },
+  {
+    path: "/p/:token/invoice/:invoiceId",
+    element: <ForceLight>{page(<InvoicePage />)}</ForceLight>,
   },
   {
     path: "/demo",

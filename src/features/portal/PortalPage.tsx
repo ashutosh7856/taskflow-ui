@@ -19,38 +19,17 @@ import {
   demoUpload,
 } from "./demoPortal";
 import { ExtraDialog, ExtrasRecord, ExtraToAnswer } from "./PortalExtras";
+import { InvoicesRecord } from "./InvoicePage";
 import {
   NameField,
   publicApi,
   rememberName,
   storedName,
+  textOn,
 } from "./portalShared";
 import "./portal.css";
 
-// The portal is the agency's page, not Danto's: its own typeface, loaded only
-// when a client opens a portal.
-if (
-  typeof document !== "undefined" &&
-  !document.getElementById("portal-font")
-) {
-  const link = document.createElement("link");
-  link.id = "portal-font";
-  link.rel = "stylesheet";
-  link.href =
-    "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap";
-  document.head.appendChild(link);
-}
 
-/** Dark or light text, whichever reads better on the brand colour. */
-function textOn(hex: string) {
-  const value = hex.replace("#", "");
-  if (!/^[0-9a-f]{6}$/i.test(value)) return "#fff";
-  const [r, g, b] = [0, 2, 4].map((i) => {
-    const c = parseInt(value.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? "#16181d" : "#fff";
-}
 
 const statusText = {
   pending: "Needs your OK",
@@ -346,6 +325,9 @@ export function PortalPage({ demo = false }: { demo?: boolean }) {
         )}
 
         <ExtrasRecord extras={extras} onOpen={setOpenExtraId} />
+        {!demo && (
+          <InvoicesRecord token={token} invoices={data.invoices || []} />
+        )}
 
         <section className="pp-work">
           <div className="pp-work-head">

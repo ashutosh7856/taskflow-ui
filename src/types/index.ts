@@ -194,6 +194,40 @@ export interface PortalSettings {
   feedback: ClientFeedback[];
 }
 
+export interface InvoiceLine {
+  description: string;
+  quantity: number;
+  unitCents: number;
+}
+
+/** A bill sent to the client, as the team sees it. */
+export interface Invoice {
+  id: string;
+  number: string;
+  status: "open" | "paid" | "void";
+  currency: string;
+  lines: Array<InvoiceLine & { extraId?: string }>;
+  subtotalCents: number;
+  taxRateBp: number;
+  taxLabel: string | null;
+  taxCents: number;
+  totalCents: number;
+  fromDetails: string | null;
+  toName: string | null;
+  toDetails: string | null;
+  paymentDetails: string | null;
+  notes: string | null;
+  dueDate: string | null;
+  issuedAt: string;
+  paidAt: string | null;
+}
+
+/** What the client's portal lists. */
+export type PortalInvoiceSummary = Pick<
+  Invoice,
+  "id" | "number" | "status" | "currency" | "totalCents" | "issuedAt" | "dueDate" | "paidAt"
+>;
+
 export type ExtraStatus = "sent" | "approved" | "declined" | "withdrawn";
 
 /** Priced work outside the scope, as the team sees it. */
@@ -306,6 +340,7 @@ export interface PublicPortal {
   lists: Array<{ id: string; name: string; cards: PublicPortalCard[] }>;
   /** Missing while an older API version is still live. */
   extras?: PublicPortalExtra[];
+  invoices?: PortalInvoiceSummary[];
   requests: Array<{
     id: string;
     authorName: string;
