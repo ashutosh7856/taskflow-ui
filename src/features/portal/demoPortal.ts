@@ -162,6 +162,8 @@ export function demoPortal(): PublicPortal {
         "Hi Maya! Everything for the new website lives here. Check progress any time, and approve designs when they're ready.",
       allowRequests: true,
       revisionLimit: 3,
+      scope:
+        "• 5 pages: home, menu, locations, about, contact\n• Mobile and desktop layouts\n• 3 revision rounds per design\n• Launch on your current hosting",
       updatedAt: ago(0.05),
     },
     brand: { name: "Northline Studio", color: "#1f5f4a", logoUrl: null, showBadge: true },

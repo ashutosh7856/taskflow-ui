@@ -78,16 +78,16 @@ const pains = [
 
 const steps = [
   {
-    title: "Share one project link",
-    copy: "Your client gets a private page with progress, files and designs to approve. They never make an account.",
+    title: "Write what’s included",
+    copy: "List what the project covers, like “5 pages, 2 revision rounds”. Your client sees it on a private project page. They never make an account.",
   },
   {
-    title: "Price what’s extra",
-    copy: "When they ask for more, turn the request into a price. Add the days it needs and your own payment link.",
+    title: "Danto flags what’s extra",
+    copy: "Every new request is checked against your scope. Paste one from email or WhatsApp too. When it goes past what you agreed, the price is written for you.",
   },
   {
     title: "Start once they accept",
-    copy: "They accept or decline from their phone. Their name, the time and the price stay on the project for both of you.",
+    copy: "They accept or decline from their phone. If it’s still unpaid a few days later, Danto reminds them with your payment link.",
   },
 ];
 
@@ -102,6 +102,12 @@ const comparison: Array<{
     danto: "Client accepts or declines",
     board: ["no", "No prices"],
     email: ["partial", "If you write the email"],
+  },
+  {
+    row: "Requests checked against the scope",
+    danto: "Flagged before you start",
+    board: ["no", "You remember the contract"],
+    email: ["no", "You remember the contract"],
   },
   {
     row: "A record of what was agreed",

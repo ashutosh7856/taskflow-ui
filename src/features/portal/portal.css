@@ -145,6 +145,36 @@
   white-space: pre-line;
 }
 
+/* What the project includes: closed by default, one tap to read. */
+.pp-scope {
+  margin-top: 20px;
+  max-width: 62ch;
+  border-top: 1px solid var(--pp-line);
+  border-bottom: 1px solid var(--pp-line);
+}
+.pp-scope summary {
+  cursor: pointer;
+  padding: 14px 0;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--pp-ink);
+}
+.pp-scope summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pp-scope p {
+  margin: 0 0 14px !important;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--pp-ink-2);
+  white-space: pre-line;
+}
+.pp-scope .pp-scope-note {
+  font-size: 14px;
+}
+
 /* Progress track: the project's stages, filled in the brand colour. */
 .pp-track {
   padding: 28px;

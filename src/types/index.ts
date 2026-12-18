@@ -85,6 +85,9 @@ export interface Card {
   blockedAt?: string | null;
   /** Why a late card is late (shown to the client). */
   delayReason?: string | null;
+  /** AI check of a client request against the project's scope. */
+  scopeCheck?: "inside" | "outside" | "unclear" | null;
+  scopeReason?: string | null;
   members?: Array<{ userId: string; user: User }>;
   labels?: Array<{ labelId: string; label: Label }>;
   checklists?: Checklist[];
@@ -177,6 +180,8 @@ export interface PortalSettings {
   lastAutoUpdateAt?: string | null;
   revisionLimit?: number | null;
   reminders?: boolean;
+  /** What the project includes, shown to the client. */
+  scope?: string | null;
   plan: "free" | "pro" | "business";
   entitlements: {
     weeklyUpdates?: boolean;
@@ -275,6 +280,8 @@ export interface PublicPortal {
     allowRequests: boolean;
     /** Revision rounds included per item; null when not set. */
     revisionLimit?: number | null;
+    /** What the project includes. */
+    scope?: string | null;
     updatedAt: string;
     /** Template wording, e.g. completed "Published", approve "Approve post". */
     workflow?: {

@@ -175,6 +175,7 @@ function ShareTab({
   const [clientName, setClientName] = useState(settings.clientName || "");
   const [clientEmail, setClientEmail] = useState(settings.clientEmail || "");
   const [welcome, setWelcome] = useState(settings.welcome || "");
+  const [scope, setScope] = useState(settings.scope || "");
   const [allowRequests, setAllowRequests] = useState(settings.allowRequests);
   const [weeklyUpdates, setWeeklyUpdates] = useState(
     Boolean(settings.weeklyUpdates),
@@ -197,6 +198,7 @@ function ShareTab({
         clientName: clientName.trim() || null,
         clientEmail: clientEmail.trim(),
         welcome: welcome.trim() || null,
+        scope: scope.trim() || null,
         allowRequests,
         weeklyUpdates: canAutoUpdate ? weeklyUpdates : false,
         revisionLimit,
@@ -336,6 +338,16 @@ function ShareTab({
         minRows={3}
         value={welcome}
         onChange={(event) => setWelcome(event.target.value)}
+      />
+      <TextField
+        label="What this project includes"
+        placeholder={"5 pages: home, about, services, pricing, contact\nCopy supplied by the client\n2 revision rounds per page\nLaunch on their existing hosting"}
+        multiline
+        minRows={4}
+        value={scope}
+        onChange={(event) => setScope(event.target.value)}
+        slotProps={{ htmlInput: { maxLength: 4000 } }}
+        helperText="Your client sees this in the portal. New requests are checked against it, and anything outside it is flagged so you can price it first."
       />
       <FormControlLabel
         control={

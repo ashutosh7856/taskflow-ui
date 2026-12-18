@@ -191,6 +191,16 @@ export function PortalPage({ demo = false }: { demo?: boolean }) {
           {data.board.welcome && (
             <p className="pp-welcome">{data.board.welcome}</p>
           )}
+          {data.board.scope && (
+            <details className="pp-scope">
+              <summary>What’s included in this project</summary>
+              <p>{data.board.scope}</p>
+              <p className="pp-scope-note">
+                Anything beyond this gets a price here first, and nothing
+                starts until you accept it.
+              </p>
+            </details>
+          )}
         </section>
 
         {rows.length > 0 && (

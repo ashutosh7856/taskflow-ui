@@ -28,7 +28,21 @@ const currencies = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "SGD", "INR"];
 export interface ExtraDraft {
   cardId?: string;
   title?: string;
+  note?: string;
 }
+
+type ScopeVerdict = {
+  verdict: "inside" | "outside" | "unclear";
+  reason: string;
+  title: string;
+  note: string;
+};
+
+const verdictStyle: Record<ScopeVerdict["verdict"], [string, string]> = {
+  inside: ["Already included", "var(--tint-green)"],
+  outside: ["Outside your scope", "var(--tint-orange)"],
+  unclear: ["Your scope doesn’t say", "var(--tint-warn)"],
+};
 
 type ExtrasData = {
   items: Extra[];
@@ -147,6 +161,8 @@ export function ExtrasDialog({
                 draft={draft}
                 last={items[0]}
                 clientEmail={portal.data.clientEmail}
+                hasScope={Boolean(portal.data.scope?.trim())}
+                onOpenPortal={onOpenPortal}
                 usage={extras.data.usage}
                 onSent={setSent}
               />
@@ -202,6 +218,8 @@ function ExtraForm({
   draft,
   last,
   clientEmail,
+  hasScope,
+  onOpenPortal,
   usage,
   onSent,
 }: {
@@ -209,6 +227,8 @@ function ExtraForm({
   draft: ExtraDraft;
   last?: Extra;
   clientEmail: string | null;
+  hasScope: boolean;
+  onOpenPortal: () => void;
   usage: ExtrasData["usage"];
   onSent: (result: { emailed: boolean }) => void;
 }) {
@@ -220,7 +240,22 @@ function ExtraForm({
   const [price, setPrice] = useState("");
   const [currency, setCurrency] = useState(last?.currency || "USD");
   const [days, setDays] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(alreadySent ? "" : draft.note || "");
+  const [message, setMessage] = useState("");
+  const scopeCheck = useMutation({
+    mutationFn: async () =>
+      (
+        await api.post<ScopeVerdict>(`/boards/${boardId}/scope/check`, {
+          message: message.trim(),
+        })
+      ).data,
+    onSuccess: (result) => {
+      if (result.verdict === "inside") return;
+      setTitle(result.title);
+      setNote(result.note);
+    },
+  });
+  const verdict = scopeCheck.data;
   const [paymentUrl, setPaymentUrl] = useState(last?.paymentUrl || "");
   const amountCents = Math.round(Number(price) * 100);
   const badPrice = price !== "" && !(amountCents >= 100);
@@ -282,6 +317,85 @@ function ExtraForm({
         send.mutate();
       }}
     >
+      {!draft.cardId && (
+        <Box
+          sx={{
+            p: 2,
+            borderRadius: 2,
+            border: "1px solid var(--line)",
+            bgcolor: "var(--surface-2)",
+          }}
+        >
+          <Typography fontWeight={800}>Is this in scope?</Typography>
+          {hasScope ? (
+            <>
+              <Typography variant="body2" color="text.secondary" mb={1.5}>
+                Paste what your client asked for, from email, WhatsApp or a
+                call note. Danto checks it against what you agreed and writes
+                the price for you.
+              </Typography>
+              <TextField
+                label="What your client asked"
+                placeholder="“Could you also add a careers page? We’re hiring next month.”"
+                multiline
+                minRows={2}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                slotProps={{ htmlInput: { maxLength: 4000 } }}
+                fullWidth
+              />
+              <Button
+                sx={{ mt: 1.5 }}
+                variant="outlined"
+                disabled={message.trim().length < 3 || scopeCheck.isPending}
+                onClick={() => scopeCheck.mutate()}
+              >
+                {scopeCheck.isPending ? "Checking…" : "Check it"}
+              </Button>
+              {scopeCheck.isError && (
+                <Alert severity="error" sx={{ mt: 1.5 }}>
+                  {errorMessage(scopeCheck.error)}
+                </Alert>
+              )}
+              {verdict && (
+                <Box
+                  role="status"
+                  sx={{
+                    mt: 1.5,
+                    p: 1.5,
+                    borderRadius: 1.5,
+                    bgcolor: verdictStyle[verdict.verdict][1],
+                  }}
+                >
+                  <Typography fontWeight={800}>
+                    {verdictStyle[verdict.verdict][0]}
+                  </Typography>
+                  <Typography variant="body2">{verdict.reason}</Typography>
+                  {verdict.verdict !== "inside" && (
+                    <Typography variant="body2" mt={0.5}>
+                      The price below is filled in. Add the amount and send.
+                    </Typography>
+                  )}
+                </Box>
+              )}
+            </>
+          ) : (
+            <Stack
+              direction="row"
+              alignItems="center"
+              flexWrap="wrap"
+              gap={1}
+              mt={0.5}
+            >
+              <Typography variant="body2" color="text.secondary" flex={1}>
+                Write down what this project includes, and Danto will tell you
+                when a request goes past it.
+              </Typography>
+              <Button onClick={onOpenPortal}>Add scope</Button>
+            </Stack>
+          )}
+        </Box>
+      )}
       <TextField
         label="What’s the extra work?"
         placeholder="e.g. Online booking page"

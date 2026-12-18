@@ -293,6 +293,7 @@ export function CardDrawer({
                 approval={approval}
                 workflow={workflow}
                 revisionLimit={portal.data?.revisionLimit ?? null}
+                hasScope={Boolean(portal.data?.scope?.trim())}
                 onPriceExtra={onPriceExtra}
               />
               <TextField
@@ -730,9 +731,11 @@ function ClientPanel({
   approval,
   workflow,
   revisionLimit,
+  hasScope,
   onPriceExtra,
 }: {
   revisionLimit: number | null;
+  hasScope: boolean;
   onPriceExtra?: (draft: { cardId: string; title: string }) => void;
   workflow: Workflow;
   card: Card;
@@ -749,6 +752,13 @@ function ClientPanel({
     variables?: "request" | "cancel";
   };
 }) {
+  const client = useQueryClient();
+  const scopeCheck = useMutation({
+    mutationFn: () => api.post(`/cards/${card.id}/scope-check`),
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: ["card", card.id] }),
+  });
+  const outsideScope = card.scopeCheck === "outside";
   const status = card.approvalStatus || "none";
   const overLimit =
     revisionLimit !== null && (card.revisionRound || 0) > revisionLimit;
@@ -829,12 +839,36 @@ function ClientPanel({
           mt={1.5}
         >
           <Typography variant="body2" sx={{ flex: 1, minWidth: 180 }}>
-            {overLimit
-              ? "This round is past what the project includes."
-              : "Not part of the original project?"}
+            {outsideScope ? (
+              <>
+                <b>Outside your scope.</b> {card.scopeReason}
+              </>
+            ) : card.scopeCheck === "inside" ? (
+              <>
+                <b>Included in your scope.</b> {card.scopeReason}
+              </>
+            ) : card.scopeCheck === "unclear" ? (
+              <>
+                <b>Your scope doesn’t cover this either way.</b>{" "}
+                {card.scopeReason}
+              </>
+            ) : overLimit ? (
+              "This round is past what the project includes."
+            ) : (
+              "Not part of the original project?"
+            )}
           </Typography>
+          {hasScope && !card.scopeCheck && (
+            <Button
+              variant="text"
+              disabled={scopeCheck.isPending}
+              onClick={() => scopeCheck.mutate()}
+            >
+              {scopeCheck.isPending ? "Checking…" : "Check against scope"}
+            </Button>
+          )}
           <Button
-            variant={overLimit ? "contained" : "text"}
+            variant={overLimit || outsideScope ? "contained" : "text"}
             onClick={() =>
               onPriceExtra({
                 cardId: card.id,
@@ -844,9 +878,18 @@ function ClientPanel({
               })
             }
           >
-            {overLimit ? "Price this round" : "Price as an extra"}
+            {overLimit
+              ? "Price this round"
+              : outsideScope
+                ? "Price it before you start"
+                : "Price as an extra"}
           </Button>
         </Stack>
+      )}
+      {scopeCheck.isError && (
+        <Alert severity="error" sx={{ mt: 1 }}>
+          {errorMessage(scopeCheck.error)}
+        </Alert>
       )}
       {approval.isSuccess && approval.variables === "request" && (
         <Typography variant="body2" mt={1}>

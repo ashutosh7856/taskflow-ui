@@ -5,6 +5,10 @@ export const faqs = [
     a: "Anything the client asks for that wasn’t in the price you agreed: a new page, a late change, another revision round. You decide what’s extra. Danto sends the price, collects the answer and keeps the record.",
   },
   {
+    q: "How does Danto know a request is outside the scope?",
+    a: "You write what the project includes, in your own words. When your client sends a request from their page, or you paste one from email or chat, Danto’s AI compares it with that list and tells you why, quoting your scope. It’s a second opinion, not a rule: you decide what to price.",
+  },
+  {
     q: "Does Danto take a cut or handle the payment?",
     a: "No. Add your own payment link from Stripe, PayPal, Wise or similar and the client pays you directly. The link appears once they accept. You mark it as paid, and you still send your own invoice.",
   },

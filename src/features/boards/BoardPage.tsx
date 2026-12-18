@@ -1375,8 +1375,21 @@ function TaskCard({
             </Typography>
           )}
           {(card.approvalStatus && card.approvalStatus !== "none") ||
-          card.clientVisible === false ? (
+          card.clientVisible === false ||
+          (card.scopeCheck === "outside" && !card.isCompleted) ? (
             <Stack direction="row" gap={0.5} mt={1} flexWrap="wrap">
+              {card.scopeCheck === "outside" && !card.isCompleted && (
+                <Chip
+                  size="small"
+                  label="Outside scope"
+                  title={card.scopeReason || undefined}
+                  sx={{
+                    bgcolor: "var(--tint-orange)",
+                    fontWeight: 800,
+                    height: 22,
+                  }}
+                />
+              )}
               {card.approvalStatus === "pending" && (
                 <Chip
                   size="small"
